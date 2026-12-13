@@ -1,4 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using RecipeBox.Data;
 using RecipeBox.Models;
 using System.Diagnostics;
 
@@ -6,9 +8,20 @@ namespace RecipeBox.Controllers
 {
     public class HomeController : Controller
     {
-        public IActionResult Index()
+        private readonly ApplicationDbContext _db;
+
+        public HomeController(ApplicationDbContext db)
         {
-            return View();
+            _db = db;
+        }
+
+        public async Task<IActionResult> Index()
+        {
+            var recipes = await _db.Recipes
+                .OrderByDescending(r => r.CreatedAt)
+                .ToListAsync();
+
+            return View(recipes);
         }
 
         public IActionResult Privacy()

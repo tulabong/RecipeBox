@@ -1,8 +1,31 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model IEnumerable<RecipeBox.Models.Recipe>
+@{
+    ViewData["Title"] = "Rețete";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<h1 class="mb-4">Rețete</h1>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">Nu există încă rețete.</p>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+        @foreach (var recipe in Model)
+        {
+            <div class="col">
+                <div class="card h-100">
+                    @if (!string.IsNullOrEmpty(recipe.ImageUrl))
+                    {
+                        <div class="card-img-top" style="height:200px; background: url('@recipe.ImageUrl') center / cover;"></div>
+                    }
+                    <div class="card-body">
+                        <h5 class="card-title">@recipe.Title</h5>
+                        <p class="card-text text-muted">⏱ @recipe.PrepTimeMinutes minute</p>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
