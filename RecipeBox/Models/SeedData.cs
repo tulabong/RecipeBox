@@ -1,18 +1,71 @@
-﻿using RecipeBox.Data;
+﻿using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.VisualBasic;
+using RecipeBox.Data;
 
-namespace RecipeBox.Models
+namespace RecipeBox.Models;
+
+public static class SeedData
 {
-    public static class SeedData
+    public static void Initialize(IServiceProvider serviceProvider)
     {
-        public static void Initialize(IServiceProvider serviceProvider)
+        using (var context = new ApplicationDbContext(
+            serviceProvider.GetRequiredService
+            <DbContextOptions<ApplicationDbContext>>()))
         {
-            var context = serviceProvider.GetRequiredService<ApplicationDbContext>();
-
-            // Dacă există deja rețete, nu mai adăugăm nimic.
-            if (context.Recipes.Any())
+            if (context.Roles.Any())
             {
                 return;
             }
+
+            // CREAREA ROLURILOR ÎN BD
+            context.Roles.AddRange(
+                new IdentityRole { Id = "10fab763-ed99-4a59-8559-e90cc41eae50", Name = "Admin", NormalizedName = "Admin".ToUpper() },
+                new IdentityRole { Id = "10fab763-ed99-4a59-8559-e90cc41eae51", Name = "User", NormalizedName = "User".ToUpper() }
+            );
+
+            // parolele sunt de tip hash
+            var hasher = new PasswordHasher<ApplicationUser>();
+
+            // CREAREA USERILOR ÎN BD
+            context.Users.AddRange(
+                new ApplicationUser
+                {
+                    Id = "5787530a-005b-449c-b6df-42be1a3db8f0", // primary key
+                    UserName = "admin@test.com",
+                    EmailConfirmed = true,
+                    NormalizedEmail = "ADMIN@TEST.COM",
+                    Email = "admin@test.com",
+                    NormalizedUserName = "ADMIN@TEST.COM",
+                    PasswordHash = hasher.HashPassword(null!, "Admin1!")
+                },
+                new ApplicationUser
+                {
+                    Id = "5787530a-005b-449c-b6df-42be1a3db8f1", // primary key
+                    UserName = "user@test.com",
+                    EmailConfirmed = true,
+                    NormalizedEmail = "USER@TEST.COM",
+                    Email = "user@test.com",
+                    NormalizedUserName = "USER@TEST.COM",
+                    PasswordHash = hasher.HashPassword(null!, "User1!")
+                }
+            );
+
+            // ASOCIEREA USER-ROLE
+            context.UserRoles.AddRange(
+                new IdentityUserRole<string>
+                {
+                    RoleId = "10fab763-ed99-4a59-8559-e90cc41eae50",
+                    UserId = "5787530a-005b-449c-b6df-42be1a3db8f0"
+
+                },
+                new IdentityUserRole<string>
+                {
+                    RoleId = "10fab763-ed99-4a59-8559-e90cc41eae51",
+                    UserId = "5787530a-005b-449c-b6df-42be1a3db8f1"
+                }
+            );
 
             context.Recipes.AddRange(
                 new Recipe
@@ -35,12 +88,12 @@ namespace RecipeBox.Models
                 },
                 new Recipe
                 {
-                    Title = "Omletă cu ciuperci",
-                    Description = "Călește ciupercile, adaugă ouăle bătute și gătește la foc mic.",
-                    Ingredients = "3 ouă\n150 g ciuperci\n1 lingură unt\nsare\npiper",
-                    PrepTimeMinutes = 15,
-                    Servings = 2,
-                    CreatedAt = DateTime.Now.AddDays(-4)
+                    Title = "Tort de ciocolată",
+                    Description = "Coace blatul, prepară crema de ciocolată și asamblează tortul.",
+                    Ingredients = "200 g ciocolată\n4 ouă\n150 g zahăr\n100 g făină\n200 ml smântână",
+                    PrepTimeMinutes = 90,
+                    Servings = 8,
+                    CreatedAt = DateTime.Now.AddDays(-1)
                 },
                 new Recipe
                 {
@@ -53,16 +106,16 @@ namespace RecipeBox.Models
                 },
                 new Recipe
                 {
-                    Title = "Tort de ciocolată",
-                    Description = "Coace blatul, prepară crema de ciocolată și asamblează tortul.",
-                    Ingredients = "200 g ciocolată\n4 ouă\n150 g zahăr\n100 g făină\n200 ml smântână",
-                    PrepTimeMinutes = 90,
-                    Servings = 8,
-                    CreatedAt = DateTime.Now.AddDays(-1)
+                    Title = "Omletă cu ciuperci",
+                    Description = "Călește ciupercile, adaugă ouăle bătute și gătește la foc mic.",
+                    Ingredients = "3 ouă\n150 g ciuperci\n1 lingură unt\nsare\npiper",
+                    PrepTimeMinutes = 15,
+                    Servings = 2,
+                    CreatedAt = DateTime.Now.AddDays(-4)
                 }
-            );
+               );
+        context.SaveChanges();
 
-            context.SaveChanges();
         }
     }
 }
