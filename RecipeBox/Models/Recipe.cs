@@ -4,6 +4,7 @@ namespace RecipeBox.Models
 {
     public class Recipe
     {
+        [Key]
         public int Id { get; set; }
 
         [Required(ErrorMessage = "Titlul este obligatoriu")]
