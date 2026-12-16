@@ -1,19 +1,39 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using RecipeBox.Data;
 using RecipeBox.Models;
 using System.Diagnostics;
 
-namespace RecipeBox.Controllers
-{
+namespace RecipeBox.Controllers;
+
     public class HomeController : Controller
     {
-        public IActionResult Index()
+        private readonly ApplicationDbContext _db;
+
+        public HomeController(ApplicationDbContext db)
         {
-            return View();
+            _db = db;
+        }
+
+        public async Task<IActionResult> Index()
+        {
+            var recipes = await _db.Recipes
+                .OrderByDescending(r => r.CreatedAt)
+                .ToListAsync();
+
+            return View(recipes);
         }
 
         public IActionResult Privacy()
         {
             return View();
+        }
+
+        [Authorize(Roles ="Admin")]
+        public IActionResult AdminTest()
+        {
+            return Content("Acces permis doar pentru Admin");
         }
 
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
@@ -22,4 +42,3 @@ namespace RecipeBox.Controllers
             return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
         }
     }
-}
