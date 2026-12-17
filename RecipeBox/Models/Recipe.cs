@@ -29,5 +29,8 @@ namespace RecipeBox.Models
         public string? ImageUrl { get; set; }
 
         public DateTime CreatedAt { get; set; } = DateTime.Now;
+
+        public int? CategoryId { get; set; }
+        public virtual Category? Category { get; set; }
     }
 }
