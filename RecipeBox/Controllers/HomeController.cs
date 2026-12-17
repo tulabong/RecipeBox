@@ -19,6 +19,7 @@ namespace RecipeBox.Controllers;
         public async Task<IActionResult> Index()
         {
             var recipes = await _db.Recipes
+                .Include(r => r.Category)
                 .OrderByDescending(r => r.CreatedAt)
                 .ToListAsync();
 
