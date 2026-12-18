@@ -32,5 +32,7 @@ namespace RecipeBox.Models
 
         public int? CategoryId { get; set; }
         public virtual Category? Category { get; set; }
+
+        public virtual ICollection<Ingredient> RecipeIngredients { get; set; } = new List<Ingredient>();
     }
 }
