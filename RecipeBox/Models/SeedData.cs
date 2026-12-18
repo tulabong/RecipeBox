@@ -126,7 +126,7 @@ public static class SeedData
                     CreatedAt = DateTime.Now.AddDays(-4)
                 }
                );
-        context.SaveChanges();
+            context.SaveChanges();
 
         }
     }
