@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using RecipeBox.Validations;
+using System.ComponentModel.DataAnnotations;
 
 namespace RecipeBox.Models
 {
@@ -17,14 +18,21 @@ namespace RecipeBox.Models
         [Required(ErrorMessage = "Ingredientele sunt obligatorii")]
         public string Ingredients { get; set; } = string.Empty;
 
-        [Range(1, int.MaxValue, ErrorMessage = "Timpul trebuie să fie pozitiv")]
+        [Required(ErrorMessage = "Timpul de preparare este obligatoriu")]
+        [PositiveIntegerValidation(ErrorMessage = "Timpul de preparare trebuie sa fie mai mare decat 0")]
         public int PrepTimeMinutes { get; set; }
 
-        [Range(1, int.MaxValue, ErrorMessage = "Porțiile trebuie să fie pozitive")]
+        [Required(ErrorMessage = "Numarul de portii este obligatoriu")]
+        [PositiveIntegerValidation(ErrorMessage = "Numarul de portii trebuie sa fie mai mare decat 0")]
         public int Servings { get; set; }
 
         public string? ImageUrl { get; set; }
 
         public DateTime CreatedAt { get; set; } = DateTime.Now;
+
+        public int? CategoryId { get; set; }
+        public virtual Category? Category { get; set; }
+
+        public virtual ICollection<Ingredient> RecipeIngredients { get; set; } = new List<Ingredient>();
     }
 }

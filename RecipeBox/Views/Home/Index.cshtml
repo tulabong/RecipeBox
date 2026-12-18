@@ -15,16 +15,22 @@ else
         @foreach (var recipe in Model)
         {
             <div class="col">
-                <div class="card h-100">
-                    @if (!string.IsNullOrEmpty(recipe.ImageUrl))
-                    {
-                        <div class="card-img-top" style="height:200px; background: url('@recipe.ImageUrl') center / cover;"></div>
-                    }
-                    <div class="card-body">
-                        <h5 class="card-title">@recipe.Title</h5>
-                        <p class="card-text text-muted">⏱ @recipe.PrepTimeMinutes minute</p>
+                <a href="@Url.Action("Details", new { id = recipe.Id })" class="d-block h-100 text-decoration-none text-dark">
+                    <div class="card h-100">
+                        @if (!string.IsNullOrEmpty(recipe.ImageUrl))
+                        {
+                            <div class="card-img-top" style="height:200px; background: url('@recipe.ImageUrl') center / cover;"></div>
+                        }
+                        <div class="card-body">
+                            <h5 class="card-title">@recipe.Title</h5>
+                            @if (recipe.Category != null)
+                            {
+                                <span class="badge bg-secondary mb-2">@recipe.Category.Name</span>
+                            }
+                            <p class="card-text text-muted">⏱ @recipe.PrepTimeMinutes minute</p>
+                        </div>
                     </div>
-                </div>
+                </a>
             </div>
         }
     </div>

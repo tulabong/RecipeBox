@@ -19,6 +19,7 @@ namespace RecipeBox.Controllers;
         public async Task<IActionResult> Index()
         {
             var recipes = await _db.Recipes
+                .Include(r => r.Category)
                 .OrderByDescending(r => r.CreatedAt)
                 .ToListAsync();
 
@@ -35,8 +36,19 @@ namespace RecipeBox.Controllers;
         {
             return Content("Acces permis doar pentru Admin");
         }
+    public async Task<IActionResult> Details(int id)
+    {
+        var recipe = await _db.Recipes
+            .Include(r => r.Category)
+            .FirstOrDefaultAsync(r => r.Id == id);
 
-        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+        if (recipe == null)
+            return NotFound();
+
+        return View(recipe);
+    }
+
+    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()
         {
             return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });

@@ -1,0 +1,46 @@
+﻿@model RecipeBox.Models.Recipe
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<div class="container my-4">
+    <div class="row">
+        <div class="col-md-8">
+            @if (!string.IsNullOrEmpty(Model.ImageUrl))
+            {
+                <img src="@Model.ImageUrl" class="img-fluid mb-3" alt="@Model.Title">
+            }
+            
+            <h1>@Model.Title</h1>
+            
+            @if (Model.Category != null)
+            {
+                <span class="badge bg-secondary mb-3">@Model.Category.Name</span>
+            }
+            
+            <p><strong>⏱ Timp de preparare:</strong> @Model.PrepTimeMinutes minute</p>
+            <p><strong>🍽 Porții:</strong> @Model.Servings</p>
+            
+            <h3>Ingrediente</h3>
+            <ul>
+                @if (Model.RecipeIngredients.Any())
+                {
+                    @foreach (var ingredient in Model.RecipeIngredients)
+                    {
+                        <li>@ingredient.Name</li>
+                    }
+                }
+                else
+                {
+                    @foreach (var ingredient in Model.Ingredients.Split('\n'))
+                    {
+                        <li>@ingredient.Trim()</li>
+                    }
+                }
+            </ul>
+            
+            <h3>Mod de preparare</h3>
+            <p>@Model.Description</p>
+        </div>
+    </div>
+</div>
