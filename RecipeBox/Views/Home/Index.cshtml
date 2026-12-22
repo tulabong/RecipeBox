@@ -15,7 +15,7 @@ else
         @foreach (var recipe in Model)
         {
             <div class="col">
-                <a href="@Url.Action("Details", new { id = recipe.Id })" class="d-block h-100 text-decoration-none text-dark">
+                <a asp-controller="Recipes" asp-action="Details" asp-route-id="@recipe.Id" class="d-block h-100 text-decoration-none text-dark">
                     <div class="card h-100">
                         @if (!string.IsNullOrEmpty(recipe.ImageUrl))
                         {

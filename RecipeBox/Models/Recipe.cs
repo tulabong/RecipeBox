@@ -8,6 +8,10 @@ namespace RecipeBox.Models
         [Key]
         public int Id { get; set; }
 
+        public string? UserId { get; set; }
+
+        public ApplicationUser? User { get; set; }
+
         [Required(ErrorMessage = "Titlul este obligatoriu")]
         [StringLength(100)]
         public string Title { get; set; } = string.Empty;
@@ -30,7 +34,8 @@ namespace RecipeBox.Models
 
         public DateTime CreatedAt { get; set; } = DateTime.Now;
 
-        public int? CategoryId { get; set; }
+        [Required]
+        public int CategoryId { get; set; }
         public virtual Category? Category { get; set; }
 
         public virtual ICollection<Ingredient> RecipeIngredients { get; set; } = new List<Ingredient>();
