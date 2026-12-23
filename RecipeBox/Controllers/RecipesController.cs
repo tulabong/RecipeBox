@@ -1,5 +1,6 @@
 
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -7,13 +8,29 @@ using RecipeBox.Data;
 using RecipeBox.Models;
 using System.Security.Claims;
 
+namespace RecipeBox.Controllers;
+
 public class RecipesController : Controller
 {
     private readonly ApplicationDbContext _context;
+    private readonly UserManager<ApplicationUser> _userManager;
 
-    public RecipesController(ApplicationDbContext context)
+    public RecipesController(
+        ApplicationDbContext context,
+        UserManager<ApplicationUser> userManager)
     {
         _context = context;
+        _userManager = userManager;
+    }
+
+    private async Task LoadCategoriesAsync(int? selectedCategoryId = null)
+    {
+        var categories = await _context.Categories
+            .AsNoTracking()
+            .OrderBy(c => c.Name)
+            .ToListAsync();
+
+        ViewData["CategoryId"] = new SelectList(categories, "Id", "Name", selectedCategoryId);
     }
 
     // GET: RECIPES
@@ -61,14 +78,17 @@ public class RecipesController : Controller
 
     // GET: RECIPES/Create
     [Authorize]
-    public IActionResult Create()
+    public async Task<IActionResult> Create()
     {
+        var currentUser = await _userManager.GetUserAsync(User);
+        ViewBag.CurrentUserName = currentUser != null
+            ? $"{currentUser.FirstName} {currentUser.LastName}".Trim()
+            : User.Identity?.Name;
+
+        await LoadCategoriesAsync();
         return View();
     }
 
-    // POST: RECIPES/Create
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [Authorize]
     [ValidateAntiForgeryToken]
@@ -81,20 +101,32 @@ public class RecipesController : Controller
         }
 
         recipe.UserId = userId;
-        recipe.CreatedAt = DateTime.Now;
+        recipe.CreatedAt = DateTime.UtcNow;
 
         ModelState.Remove(nameof(Recipe.UserId));
         ModelState.Remove(nameof(Recipe.User));
         ModelState.Remove(nameof(Recipe.Category));
+        ModelState.Remove(nameof(Recipe.CreatedAt));
+
+        var categoryExists = await _context.Categories.AnyAsync(c => c.Id == recipe.CategoryId);
+        if (!categoryExists)
+        {
+            ModelState.AddModelError(nameof(Recipe.CategoryId), "Selectează o categorie validă.");
+        }
 
         if (ModelState.IsValid)
         {
             _context.Add(recipe);
             await _context.SaveChangesAsync();
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction(nameof(Details), new { id = recipe.Id });
         }
 
-        ViewData["CategoryId"] = new SelectList(_context.Categories, "Id", "Name", recipe.CategoryId);
+        var currentUser = await _userManager.GetUserAsync(User);
+        ViewBag.CurrentUserName = currentUser != null
+            ? $"{currentUser.FirstName} {currentUser.LastName}".Trim()
+            : User.Identity?.Name;
+
+        await LoadCategoriesAsync(recipe.CategoryId);
         return View(recipe);
     }
 

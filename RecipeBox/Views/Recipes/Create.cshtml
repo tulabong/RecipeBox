@@ -1,96 +1,75 @@
 @model RecipeBox.Models.Recipe
-
 @{
-    ViewData["Title"] = "Create";
+    ViewData["Title"] = "Adaugă rețetă";
 }
 
-<h1>Create</h1>
+<div class="container my-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <h1 class="mb-3">Adaugă rețetă</h1>
 
-<h4>Recipe</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Create">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            @if (!string.IsNullOrWhiteSpace(ViewBag.CurrentUserName as string))
+            {
+                <p class="text-muted">Autor: <strong>@ViewBag.CurrentUserName</strong></p>
+            }
 
-            <div class="form-group">
-                <label asp-for="UserId" class="control-label"></label>
-                <input asp-for="UserId" class="form-control" />
-                <span asp-validation-for="UserId" class="text-danger"></span>
-            </div>
+            <form asp-action="Create" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
-            <div class="form-group">
-                <label asp-for="User" class="control-label"></label>
-                <input asp-for="User" class="form-control" />
-                <span asp-validation-for="User" class="text-danger"></span>
-            </div>
+                <div class="mb-3">
+                    <label asp-for="Title" class="form-label">Titlu</label>
+                    <input asp-for="Title" class="form-control" />
+                    <span asp-validation-for="Title" class="text-danger"></span>
+                </div>
 
-            <div class="form-group">
-                <label asp-for="Title" class="control-label"></label>
-                <input asp-for="Title" class="form-control" />
-                <span asp-validation-for="Title" class="text-danger"></span>
-            </div>
+                <div class="mb-3">
+                    <label asp-for="CategoryId" class="form-label">Categorie</label>
+                    <select asp-for="CategoryId" asp-items="ViewBag.CategoryId" class="form-select">
+                        <option value="">-- Alege o categorie --</option>
+                    </select>
+                    <span asp-validation-for="CategoryId" class="text-danger"></span>
+                </div>
 
-            <div class="form-group">
-                <label asp-for="Description" class="control-label"></label>
-                <input asp-for="Description" class="form-control" />
-                <span asp-validation-for="Description" class="text-danger"></span>
-            </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="PrepTimeMinutes" class="form-label">Timp de preparare (minute)</label>
+                        <input asp-for="PrepTimeMinutes" class="form-control" />
+                        <span asp-validation-for="PrepTimeMinutes" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Servings" class="form-label">Porții</label>
+                        <input asp-for="Servings" class="form-control" />
+                        <span asp-validation-for="Servings" class="text-danger"></span>
+                    </div>
+                </div>
 
-            <div class="form-group">
-                <label asp-for="Ingredients" class="control-label"></label>
-                <input asp-for="Ingredients" class="form-control" />
-                <span asp-validation-for="Ingredients" class="text-danger"></span>
-            </div>
+                <div class="mb-3">
+                    <label asp-for="ImageUrl" class="form-label">Imagine (URL)</label>
+                    <input asp-for="ImageUrl" class="form-control" />
+                    <span asp-validation-for="ImageUrl" class="text-danger"></span>
+                </div>
 
-            <div class="form-group">
-                <label asp-for="PrepTimeMinutes" class="control-label"></label>
-                <input asp-for="PrepTimeMinutes" class="form-control" />
-                <span asp-validation-for="PrepTimeMinutes" class="text-danger"></span>
-            </div>
+                <div class="mb-3">
+                    <label asp-for="Ingredients" class="form-label">Ingrediente</label>
+                    <textarea asp-for="Ingredients" rows="5" class="form-control"></textarea>
+                    <span asp-validation-for="Ingredients" class="text-danger"></span>
+                </div>
 
-            <div class="form-group">
-                <label asp-for="Servings" class="control-label"></label>
-                <input asp-for="Servings" class="form-control" />
-                <span asp-validation-for="Servings" class="text-danger"></span>
-            </div>
+                <div class="mb-3">
+                    <label asp-for="Description" class="form-label">Descriere</label>
+                    <textarea asp-for="Description" rows="5" class="form-control"></textarea>
+                    <span asp-validation-for="Description" class="text-danger"></span>
+                </div>
 
-            <div class="form-group">
-                <label asp-for="ImageUrl" class="control-label"></label>
-                <input asp-for="ImageUrl" class="form-control" />
-                <span asp-validation-for="ImageUrl" class="text-danger"></span>
-            </div>
-
-            <div class="form-group">
-                <label asp-for="CreatedAt" class="control-label"></label>
-                <input asp-for="CreatedAt" class="form-control" />
-                <span asp-validation-for="CreatedAt" class="text-danger"></span>
-            </div>
-
-            <div class="form-group">
-                <label asp-for="CategoryId" class="control-label"></label>
-                <input asp-for="CategoryId" class="form-control" />
-                <span asp-validation-for="CategoryId" class="text-danger"></span>
-            </div>
-
-            <div class="form-group">
-                <label asp-for="Category" class="control-label"></label>
-                <input asp-for="Category" class="form-control" />
-                <span asp-validation-for="Category" class="text-danger"></span>
-            </div>
-
-            <div class="form-group">
-                <label asp-for="RecipeIngredients" class="control-label"></label>
-                <input asp-for="RecipeIngredients" class="form-control" />
-                <span asp-validation-for="RecipeIngredients" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Create" class="btn btn-primary" />
-            </div>
-        </form>
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">Salvează</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Înapoi</a>
+                </div>
+            </form>
+        </div>
     </div>
 </div>
 
-<div>
-    <a asp-action="Index">Back to List</a>
-</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

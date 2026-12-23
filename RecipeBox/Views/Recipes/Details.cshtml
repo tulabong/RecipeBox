@@ -10,63 +10,119 @@
     {
         authorName = Model.User?.Email ?? "~ autor necunoscut";
     }
+
+    var createdAtFormatted = Model.CreatedAt == default
+        ? null
+        : Model.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy");
+
+    var ingredientLines = Model.RecipeIngredients?.Any() == true
+        ? Model.RecipeIngredients.Select(i => i.Name).Where(n => !string.IsNullOrWhiteSpace(n)).ToList()
+        : (Model.Ingredients ?? string.Empty)
+            .Split(new[] { "\r\n", "\n" }, StringSplitOptions.RemoveEmptyEntries)
+            .Select(line => line.Trim())
+            .Where(line => !string.IsNullOrWhiteSpace(line))
+            .ToList();
 }
 
-<div class="container my-4">
-    <div class="row">
-        <div class="col-md-8">
-            @if (!string.IsNullOrEmpty(Model.ImageUrl))
-            {
-                <img src="@Model.ImageUrl" class="img-fluid mb-3" alt="@Model.Title">
-            }
+<div class="container my-4 my-lg-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-9 col-xl-8">
+            <div class="mb-3">
+                <a asp-controller="Recipes" asp-action="Index" class="btn btn-sm btn-outline-secondary">
+                    ← Înapoi la rețete
+                </a>
+            </div>
 
-            <h1>@Model.Title</h1>
-
-            <p class="text-muted mb-2">
-                Creat de:
-                @if (!string.IsNullOrEmpty(Model.UserId))
+            <article class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
                 {
-                    <a asp-controller="Recipes"
-                       asp-action="Profile"
-                       asp-route-userId="@Model.UserId"
-                       class="text-dark text-decoration-none fw-medium">
-                        @authorName
-                    </a>
+                    <div class="ratio ratio-16x9 bg-light">
+                        <img src="@Model.ImageUrl"
+                             class="w-100 h-100 object-fit-cover"
+                             alt="@Model.Title" />
+                    </div>
                 }
-                else
-                {
-                    <span class="text-dark">@authorName</span>
-                }
-            </p>
 
-            @if (Model.Category != null)
-            {
-                <span class="badge bg-secondary mb-3">@Model.Category.Name</span>
-            }
+                <div class="card-body p-4 p-md-5">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                        @if (Model.Category != null)
+                        {
+                            <span class="badge rounded-pill bg-secondary-subtle text-secondary-emphasis px-3 py-2">
+                                @Model.Category.Name
+                            </span>
+                        }
+                        else
+                        {
+                            <span></span>
+                        }
 
-            <p><strong>⏱ Timp de preparare:</strong> @Model.PrepTimeMinutes minute</p>
-            <p><strong>🍽 Porții:</strong> @Model.Servings</p>
+                        @if (createdAtFormatted != null)
+                        {
+                            <small class="text-muted">
+                                Publicat pe <strong>@createdAtFormatted</strong>
+                            </small>
+                        }
+                    </div>
 
-            <h3>Ingrediente</h3>
-            <ul>
-                @if (Model.RecipeIngredients.Any())
-                {
-                    @foreach (var ingredient in Model.RecipeIngredients)
-                    {
-                        <li>@ingredient.Name</li>
-                    }
-                }
-                else
-                {
-                    @foreach (var ingredient in Model.Ingredients.Split('\n'))
-                    {
-                        <li>@ingredient.Trim()</li>
-                    }
-                }
-            </ul>
+                    <h1 class="display-6 fw-semibold mb-2">@Model.Title</h1>
 
-            <h3>Mod de preparare</h3>
-            <p>@Model.Description</p>
+                    <p class="text-muted mb-4">
+                        Creat de
+                        @if (!string.IsNullOrWhiteSpace(Model.UserId))
+                        {
+                            <a asp-controller="Recipes"
+                               asp-action="Profile"
+                               asp-route-userId="@Model.UserId"
+                               class="text-dark text-decoration-none fw-semibold">
+                                @authorName
+                            </a>
+                        }
+                        else
+                        {
+                            <span class="text-dark fw-semibold">@authorName</span>
+                        }
+                    </p>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-6">
+                            <div class="border rounded-3 p-3 bg-light-subtle h-100">
+                                <div class="small text-muted">Timp de preparare</div>
+                                <div class="fs-5 fw-semibold mt-1">⏱ @Model.PrepTimeMinutes min</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="border rounded-3 p-3 bg-light-subtle h-100">
+                                <div class="small text-muted">Porții</div>
+                                <div class="fs-5 fw-semibold mt-1">🍽 @Model.Servings</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="my-4" />
+
+                    <section class="mb-4">
+                        <h2 class="h4 fw-semibold mb-3">Ingrediente</h2>
+                        @if (ingredientLines.Any())
+                        {
+                            <ul class="list-group list-group-flush">
+                                @foreach (var ingredient in ingredientLines)
+                                {
+                                    <li class="list-group-item px-0 py-2">@ingredient</li>
+                                }
+                            </ul>
+                        }
+                        else
+                        {
+                            <p class="text-muted mb-0">Nu au fost adăugate ingrediente.</p>
+                        }
+                    </section>
+
+                    <section>
+                        <h2 class="h4 fw-semibold mb-3">Mod de preparare</h2>
+                        <div class="lh-lg text-body" style="white-space: pre-line;">@Model.Description</div>
+                    </section>
+                </div>
+            </article>
         </div>
     </div>
 </div>
