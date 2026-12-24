@@ -66,7 +66,9 @@ public class RecipesController : Controller
             .Include(r => r.Category)
             .Include(r => r.User)
             .Include(r => r.RecipeIngredients)
-            .FirstOrDefaultAsync(m => m.Id == id);
+            .Include(r => r.RecipeTags)
+                .ThenInclude(rt => rt.Tag)
+            .FirstOrDefaultAsync(r => r.Id == id);
 
         if (recipe == null)
         {
