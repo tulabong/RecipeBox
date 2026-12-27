@@ -123,6 +123,14 @@ public static class SeedData
             var felPrincipal = new Category { Name = "Fel principal" };
             var desert = new Category { Name = "Desert" };
 
+            // CREAREA TAG-URILOR
+            var rapid = new Tag { Name = "rapid" };
+            var vegetarian = new Tag { Name = "vegetarian" };
+            var faraGluten = new Tag { Name = "fara gluten" };
+            var dePost = new Tag { Name = "de post" };
+            var festiv = new Tag { Name = "festiv" };
+            var italian = new Tag { Name = "italian" };
+
             context.Categories.AddRange(micDejun, felPrincipal, desert);
 
             context.Recipes.AddRange(
@@ -135,7 +143,11 @@ public static class SeedData
                     PrepTimeMinutes = 30,
                     Servings = 4,
                     Category = desert,
-                    CreatedAt = DateTime.Now.AddDays(-10)
+                    CreatedAt = DateTime.Now.AddDays(-10),
+                    RecipeTags = new List<RecipeTag>
+                    {
+                        new RecipeTag { Tag = rapid }
+                    }
                 },
                 new Recipe
                 {
@@ -146,7 +158,12 @@ public static class SeedData
                     PrepTimeMinutes = 60,
                     Servings = 6,
                     Category = felPrincipal,
-                    CreatedAt = DateTime.Now.AddDays(-7)
+                    CreatedAt = DateTime.Now.AddDays(-7),
+                    RecipeTags = new List<RecipeTag>
+                    {
+                        new RecipeTag { Tag = vegetarian },
+                        new RecipeTag { Tag = dePost }
+                    }
                 },
                 new Recipe
                 {
@@ -157,7 +174,11 @@ public static class SeedData
                     PrepTimeMinutes = 90,
                     Servings = 8,
                     Category = desert,
-                    CreatedAt = DateTime.Now.AddDays(-1)
+                    CreatedAt = DateTime.Now.AddDays(-1),
+                    RecipeTags = new List<RecipeTag>
+                    {
+                      
+                    }
                 },
                 new Recipe
                 {
@@ -168,7 +189,12 @@ public static class SeedData
                     PrepTimeMinutes = 25,
                     Servings = 2,
                     Category = felPrincipal,
-                    CreatedAt = DateTime.Now.AddDays(-2)
+                    CreatedAt = DateTime.Now.AddDays(-2),
+                    RecipeTags = new List<RecipeTag>
+                    {
+                        new RecipeTag { Tag = rapid },
+                        new RecipeTag { Tag = italian }
+                    }
                 },
                 new Recipe
                 {
@@ -179,7 +205,11 @@ public static class SeedData
                     PrepTimeMinutes = 15,
                     Servings = 2,
                     Category = micDejun,
-                    CreatedAt = DateTime.Now.AddDays(-4)
+                    CreatedAt = DateTime.Now.AddDays(-4),
+                    RecipeTags = new List<RecipeTag>
+                    {
+                        new RecipeTag { Tag = rapid }
+                    }
                 }
                );
             context.SaveChanges();
