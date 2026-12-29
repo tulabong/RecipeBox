@@ -1,3 +1,4 @@
+@using System.Security.Claims
 @model RecipeBox.Models.Recipe
 @{
     ViewData["Title"] = Model.Title;
@@ -21,22 +22,52 @@
         ? null
         : Model.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy");
 
-    var ingredientLines = Model.RecipeIngredients?.Any() == true
-        ? Model.RecipeIngredients.Select(i => i.Name).Where(n => !string.IsNullOrWhiteSpace(n)).ToList()
-        : (Model.Ingredients ?? string.Empty)
-            .Split(new[] { "\r\n", "\n" }, StringSplitOptions.RemoveEmptyEntries)
-            .Select(line => line.Trim())
-            .Where(line => !string.IsNullOrWhiteSpace(line))
-            .ToList();
+    var ingredientLines = (Model.Ingredients ?? string.Empty)
+        .Split(new[] { "\r\n", "\n" }, StringSplitOptions.RemoveEmptyEntries)
+        .Select(line => line.Trim())
+        .Where(line => !string.IsNullOrWhiteSpace(line))
+        .ToList();
+
+    var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    var isAuthor = isAuthenticated
+        && !string.IsNullOrEmpty(currentUserId)
+        && !string.IsNullOrEmpty(Model.UserId)
+        && Model.UserId == currentUserId;
+    var isAdmin = isAuthenticated && User.IsInRole("Admin");
+
+    var canEdit = isAuthor || isAdmin;
+    var canDelete = isAuthor || isAdmin;
+
+    var hasUploadedVideo = !string.IsNullOrWhiteSpace(Model.VideoUrl);
+    var hasEmbedVideo = !string.IsNullOrWhiteSpace(Model.VideoEmbedUrl);
 }
 
 <div class="container my-4 my-lg-5">
     <div class="row justify-content-center">
         <div class="col-lg-9 col-xl-8">
-            <div class="mb-3">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
                 <a asp-controller="Home" asp-action="Index" class="btn btn-sm btn-outline-secondary">
                     ← Înapoi la rețete
                 </a>
+
+                @if (canEdit || canDelete)
+                {
+                    <div class="d-flex gap-2">
+                        @if (canEdit)
+                        {
+                            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-pencil"></i> Editează
+                            </a>
+                        }
+                        @if (canDelete)
+                        {
+                            <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-danger">
+                                <i class="bi bi-trash"></i> Șterge
+                            </a>
+                        }
+                    </div>
+                }
             </div>
 
             <article class="card border-0 shadow-sm rounded-4 overflow-hidden">
@@ -72,12 +103,13 @@
 
                     <h1 class="display-6 fw-semibold mb-2">@Model.Title</h1>
 
-                    <p class="text-muted mb-4">
+                    <p class="text-muted mb-3">
+                        <i class="bi bi-person"></i>
                         Creat de
                         @if (!string.IsNullOrWhiteSpace(Model.UserId))
                         {
-                            <a asp-controller="Recipes"
-                               asp-action="Profile"
+                            <a asp-controller="Profile"
+                               asp-action="Index"
                                asp-route-userId="@Model.UserId"
                                class="text-dark text-decoration-none fw-semibold">
                                 @authorName
@@ -91,7 +123,7 @@
 
                     @if (tags.Any())
                     {
-                        <div class="d-flex flex-wrap gap-2 mb-3">
+                        <div class="d-flex flex-wrap gap-2 mb-4">
                             @foreach (var tagName in tags)
                             {
                                 <span class="badge rounded-pill bg-light text-dark border px-3 py-2">
@@ -139,6 +171,37 @@
                         <h2 class="h4 fw-semibold mb-3">Mod de preparare</h2>
                         <div class="lh-lg text-body" style="white-space: pre-line;">@Model.Description</div>
                     </section>
+
+                    @if (hasUploadedVideo || hasEmbedVideo)
+                    {
+                        <hr class="my-4" />
+
+                        @if (hasUploadedVideo)
+                        {
+                            <section class="@(hasEmbedVideo ? "mb-4" : "")">
+                                <h2 class="h4 fw-semibold mb-3">Video</h2>
+                                <video controls preload="metadata" class="w-100 rounded-3 shadow-sm bg-dark">
+                                    <source src="@Model.VideoUrl" />
+                                    Browserul tău nu suportă redarea acestui videoclip.
+                                </video>
+                            </section>
+                        }
+
+                        @if (hasEmbedVideo)
+                        {
+                            <section>
+                                <h2 class="h4 fw-semibold mb-3">Video YouTube</h2>
+                                <div class="ratio ratio-16x9 rounded-3 overflow-hidden shadow-sm">
+                                    <iframe src="@Model.VideoEmbedUrl"
+                                            title="Video @Model.Title"
+                                            referrerpolicy="strict-origin-when-cross-origin"
+                                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                            allowfullscreen
+                                            loading="lazy"></iframe>
+                                </div>
+                            </section>
+                        }
+                    }
                 </div>
             </article>
         </div>

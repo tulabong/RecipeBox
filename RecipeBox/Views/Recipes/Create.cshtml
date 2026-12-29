@@ -13,7 +13,7 @@
                 <p class="text-muted">Autor: <strong>@ViewBag.CurrentUserName</strong></p>
             }
 
-            <form asp-action="Create" method="post">
+            <form asp-action="Create" method="post" enctype="multipart/form-data">
                 <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
                 <div class="mb-3">
@@ -33,37 +33,63 @@
                 <div class="row">
                     <div class="col-md-6 mb-3">
                         <label asp-for="PrepTimeMinutes" class="form-label">Timp de preparare (minute)</label>
-                        <input asp-for="PrepTimeMinutes" class="form-control" />
+                        <input asp-for="PrepTimeMinutes" type="number" min="1" step="1" class="form-control" />
                         <span asp-validation-for="PrepTimeMinutes" class="text-danger"></span>
                     </div>
                     <div class="col-md-6 mb-3">
                         <label asp-for="Servings" class="form-label">Porții</label>
-                        <input asp-for="Servings" class="form-control" />
+                        <input asp-for="Servings" type="number" min="1" step="1" class="form-control" />
                         <span asp-validation-for="Servings" class="text-danger"></span>
                     </div>
                 </div>
 
                 <div class="mb-3">
-                    <label asp-for="ImageUrl" class="form-label">Imagine (URL)</label>
-                    <input asp-for="ImageUrl" class="form-control" />
-                    <span asp-validation-for="ImageUrl" class="text-danger"></span>
+                    <label for="imageFile" class="form-label">Imagine rețetă (opțional)</label>
+                    <input type="file"
+                           name="imageFile"
+                           id="imageFile"
+                           class="form-control"
+                           accept=".jpg,.jpeg,.png,.webp" />
+                    <div class="form-text">Formate permise: JPG, PNG, WebP (max. 10 MB).</div>
+                    @Html.ValidationMessage("imageFile", "", new { @class = "text-danger" })
+                </div>
+
+                <div class="mb-3">
+                    <label for="videoFile" class="form-label">Video încărcat (opțional)</label>
+                    <input type="file"
+                           name="videoFile"
+                           id="videoFile"
+                           class="form-control"
+                           accept=".mp4,.webm,.mov" />
+                    <div class="form-text">Formate permise: MP4, WebM, MOV (max. 100 MB).</div>
+                    @Html.ValidationMessage("videoFile", "", new { @class = "text-danger" })
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="VideoEmbedUrl" class="form-label">Link video YouTube (opțional)</label>
+                    <input asp-for="VideoEmbedUrl"
+                           class="form-control"
+                           placeholder="https://www.youtube.com/watch?v=..." />
+                    <div class="form-text">Acceptă linkuri watch, youtu.be, shorts sau embed.</div>
+                    <span asp-validation-for="VideoEmbedUrl" class="text-danger"></span>
                 </div>
 
                 <div class="mb-3">
                     <label asp-for="Ingredients" class="form-label">Ingrediente</label>
                     <textarea asp-for="Ingredients" rows="5" class="form-control"></textarea>
+                    <div class="form-text">Scrie câte un ingredient pe rând (ex.: 200 g făină).</div>
                     <span asp-validation-for="Ingredients" class="text-danger"></span>
                 </div>
 
                 <div class="mb-3">
-                    <label asp-for="Description" class="form-label">Descriere</label>
+                    <label asp-for="Description" class="form-label">Mod de preparare</label>
                     <textarea asp-for="Description" rows="5" class="form-control"></textarea>
                     <span asp-validation-for="Description" class="text-danger"></span>
                 </div>
 
                 <div class="d-flex gap-2">
                     <button type="submit" class="btn btn-primary">Salvează</button>
-                    <a asp-action="Index" class="btn btn-outline-secondary">Înapoi</a>
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Înapoi</a>
                 </div>
             </form>
         </div>
@@ -72,4 +98,64 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const MAX_IMAGE_BYTES = 5 * 1024 * 1024;   // 5 MB
+            const MAX_VIDEO_BYTES = 50 * 1024 * 1024;  // 50 MB
+
+            const imageInput = document.getElementById('imageFile');
+            const videoInput = document.getElementById('videoFile');
+            const form = (imageInput && imageInput.closest('form'))
+                || (videoInput && videoInput.closest('form'));
+
+            function setError(input, message) {
+                const span = document.querySelector('[data-valmsg-for="' + input.name + '"]');
+                if (span) {
+                    span.textContent = message;
+                    span.classList.toggle('field-validation-error', Boolean(message));
+                    span.classList.toggle('field-validation-valid', !message);
+                }
+                input.classList.toggle('is-invalid', Boolean(message));
+            }
+
+            function validateFileSize(input, maxBytes, label) {
+                if (!input || !input.files || input.files.length === 0) {
+                    if (input) setError(input, '');
+                    return true;
+                }
+
+                const file = input.files[0];
+                if (file.size > maxBytes) {
+                    const maxMb = maxBytes / (1024 * 1024);
+                    setError(input, 'Fișierul ' + label + ' depășește limita de ' + maxMb + ' MB.');
+                    return false;
+                }
+
+                setError(input, '');
+                return true;
+            }
+
+            if (imageInput) {
+                imageInput.addEventListener('change', function () {
+                    validateFileSize(imageInput, MAX_IMAGE_BYTES, 'imagine');
+                });
+            }
+
+            if (videoInput) {
+                videoInput.addEventListener('change', function () {
+                    validateFileSize(videoInput, MAX_VIDEO_BYTES, 'video');
+                });
+            }
+
+            if (form) {
+                form.addEventListener('submit', function (e) {
+                    const okImage = validateFileSize(imageInput, MAX_IMAGE_BYTES, 'imagine');
+                    const okVideo = validateFileSize(videoInput, MAX_VIDEO_BYTES, 'video');
+                    if (!okImage || !okVideo) {
+                        e.preventDefault();
+                    }
+                });
+            }
+        })();
+    </script>
 }

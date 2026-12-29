@@ -133,6 +133,8 @@ public static class SeedData
 
             context.Categories.AddRange(micDejun, felPrincipal, desert);
 
+            context.Tags.AddRange(rapid, vegetarian, faraGluten, dePost, festiv, italian);
+
             context.Recipes.AddRange(
                 new Recipe
                 {

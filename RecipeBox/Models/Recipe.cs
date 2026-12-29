@@ -31,15 +31,25 @@ namespace RecipeBox.Models
         public int Servings { get; set; }
 
         public string? ImageUrl { get; set; }
+        
+        public string? VideoUrl { get; set; }
+
+        public string? VideoEmbedUrl { get; set; }
 
         public DateTime CreatedAt { get; set; } = DateTime.Now;
 
-        [Required]
+        [Required(ErrorMessage = "Categoria este obligatorie")]
         public int CategoryId { get; set; }
         public virtual Category? Category { get; set; }
 
-        public virtual ICollection<Ingredient> RecipeIngredients { get; set; } = new List<Ingredient>();
-
         public virtual ICollection<RecipeTag> RecipeTags { get; set; } = new List<RecipeTag>();
+
+        public virtual ICollection<RecipeVote> RecipeVotes { get; set; } = new List<RecipeVote>();
+
+        public virtual ICollection<Comment> Comments { get; set; } = new List<Comment>();
+
+        public virtual ICollection<CollectionRecipe> CollectionRecipes { get; set; } = new List<CollectionRecipe>();
+
+        public virtual ICollection<MealPlanEntry> MealPlanEntries { get; set; } = new List<MealPlanEntry>();
     }
 }
