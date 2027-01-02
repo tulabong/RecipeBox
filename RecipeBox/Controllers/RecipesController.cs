@@ -205,6 +205,7 @@ public class RecipesController : Controller
             .Include(r => r.User)
             .Include(r => r.RecipeTags)
                 .ThenInclude(rt => rt.Tag)
+                            .Include(r => r.RecipeVotes)
             .FirstOrDefaultAsync(r => r.Id == id);
 
         if (recipe == null)
